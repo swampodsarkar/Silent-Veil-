@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Silent Veil - Coming Soon</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2215%22 ry=%2215%22 fill=%22%230d0d0d%22/><text x=%2250%22 y=%2270%22 font-size=%2250%22 fill=%22%234a86e8%22 font-family=%22Cinzel%22 text-anchor=%22middle%22>SV</text></svg>">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'so-blue': '#4a86e8', // Main accent blue
+                        'so-dark': '#0d0d0d', // Deep black/dark background
+                        'so-light-dark': '#181818', // Slightly lighter background for sections
+                        'so-text': '#e0e0e0', // Light text color
+                        'so-gold': '#facc15', // Added for premium/rewarding feel
+                    },
+                    fontFamily: {
+                        'cinzel': ['Cinzel', 'serif'], // Title/Heading font
+                        'roboto': ['Roboto', 'sans-serif'], // Body font
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            scroll-behavior: smooth;
+        }
+        h1, h2, h3 {
+            font-family: 'Cinzel', serif;
+        }
+        .clamp-hero-h1 {
+            font-size: clamp(3rem, 10vw, 6rem); 
+        }
+        .clamp-hero-p {
+            font-size: clamp(1rem, 3vw, 1.6rem);
+        }
+        .clamp-section-h2 {
+            font-size: clamp(2rem, 5vw, 3rem);
+        }
+        .clamp-counter-count {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+        }
+
+        /* Hero Section Background */
+        #hero {
+            background-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.5), rgba(10, 10, 10, 0.7)), 
+                              url('https://i.ibb.co.com/cXxLYL4K/47cac7e7-2132-413c-87d7-dbd332da5eae.jpg');
+            background-size: cover;
+            /* background-position: center;  Removed for Parallax */
+            background-attachment: fixed;
+            position: relative;
+            /* NEW: Initial background position for parallax */
+            background-position: center 0;
+            overflow: hidden; /* Important for parallax smoothness */
+        }
+        #hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 70%, rgba(74, 134, 232, 0.25), transparent 70%);
+            mix-blend-mode: screen;
+        }
+        
+        /* NEW: Parallax Effect on background image */
+        /* Since background-attachment: fixed is already set, 
+           we'll use JS to adjust background-position-y for a smoother effect. 
+           But for initial CSS-only parallax effect, we keep background-attachment: fixed.
+           The JS below will add a custom transform for the real effect.
+        */
+        
+        /* NEW: Shimmer/Mist Animation for Title */
+        .shimmer-text {
+            /* Fallback color */
+            color: #fff; 
+            background: linear-gradient(90deg, #fff, #4a86e8, #fff);
+            background-size: 80% 100%;
+            background-repeat: no-repeat;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: text-shimmer 4s infinite linear;
+        }
+
+        @keyframes text-shimmer {
+            0% { background-position: -50% 0; }
+            100% { background-position: 150% 0; }
+        }
+
+        /* NEW: CTA Glow on Hover */
+        .cta-button {
+            padding: 15px 35px;
+            background-color: #4a86e8;
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            transition: all 0.3s ease, box-shadow 0.6s ease; /* Added box-shadow transition */
+            border: 2px solid #6c9ceb;
+            box-shadow: 0 0 15px rgba(74, 134, 232, 0.4);
+        }
+        .cta-button:hover {
+            background-color: #6c9ceb;
+            transform: scale(1.07);
+            /* Updated box-shadow for glowing effect */
+            box-shadow: 0 0 30px rgba(108, 156, 235, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.2); 
+        }
+
+        .modal {
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+            visibility: hidden;
+            opacity: 0;
+        }
+        .modal.open {
+            visibility: visible;
+            opacity: 1;
+        }
+        .fade-in {
+            animation: fadeInUp 1.5s ease forwards;
+            opacity: 0;
+        }
+        @keyframes fadeInUp {
+            0% { transform: translateY(20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* Updated Counter Style for Header */
+        #header-counter {
+            padding: 10px 20px;
+            background-color: rgba(24, 24, 24, 0.8);
+            backdrop-filter: blur(5px);
+            border-bottom-right-radius: 8px;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.5);
+            display: flex; 
+            align-items: center;
+            line-height: 1;
+            transition: all 0.3s ease;
+        }
+        #header-counter:hover {
+             box-shadow: 5px 5px 20px rgba(74, 134, 232, 0.3);
+        }
+        
+        /* New: Count Pulse Animation */
+        .count-pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); color: #4a86e8; }
+            50% { transform: scale(1.2); color: #facc15; } /* so-gold */
+            100% { transform: scale(1); color: #4a86e8; }
+        }
+        
+        /* Feature Box Hover Effect */
+        .feature-box {
+            transition: all 0.5s ease; /* Increased transition time for stagger effect */
+            opacity: 0; /* NEW: Hidden for reveal animation */
+            transform: translateY(20px); /* NEW: Start position for reveal animation */
+        }
+        .feature-box:hover {
+             transform: translateY(-5px); 
+             border-color: #4a86e880; 
+             box-shadow: 0 10px 20px rgba(74, 134, 232, 0.15);
+        }
+        /* NEW: Class for JS-triggered reveal */
+        .feature-box.reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* NEW: Footer Platform Icon Hover Effect */
+        .platform-icon:hover {
+            animation: icon-bounce 0.5s ease-in-out;
+            color: #4a86e8;
+        }
+        @keyframes icon-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body class="bg-so-dark text-so-text antialiased">
+
+    <header id="hero" class="h-screen flex flex-col justify-end items-center text-center p-6 pb-20 relative text-white">
+        
+        <nav class="absolute top-0 left-0 z-20">
+            <div id="header-counter" class="fade-in delay-200">
+                <i class="fas fa-users text-lg text-so-blue mr-2"></i>
+                <span class="text-white text-sm font-roboto uppercase tracking-wider mr-1">Total Registrations: </span>
+                <span id="current-registrants" class="text-so-blue clamp-counter-count font-bold font-cinzel">Loading...</span>
+            </div>
+        </nav>
+        
+        <div class="z-10">
+            <h1 class="clamp-hero-h1 mb-3 drop-shadow-2xl fade-in shimmer-text">Silent Veil</h1>
+            <h2 class="text-xl md:text-2xl font-cinzel mb-2 text-white/80 fade-in delay-100">An Epic RPG/Adventure Game</h2>
+            <p class="clamp-hero-p mb-2 text-white/90 fade-in delay-200">An epic journey through light and shadow awaits.</p>
+            <p class="text-base text-so-blue font-bold uppercase tracking-wider mb-12 fade-in delay-300">Expected Release: Late 2025 (PC & Mobile)</p>
+            <a href="#pre-register" class="cta-button fade-in delay-500">Join the Veil - Be the First to Play</a>
+        </div>
+    </header>
+
+    <section id="features" class="py-20 bg-so-dark">
+        <div class="container mx-auto px-4">
+            <h2 class="clamp-section-h2 text-center mb-16 font-cinzel text-so-blue/90 border-b border-so-blue/30 pb-4 max-w-xl mx-auto">Key Features</h2>
+            
+            <div id="feature-container" class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                
+                <div class="feature-box text-center p-6 border border-[#222] rounded-xl transition duration-300 hover:border-so-blue/50 hover:shadow-2xl hover:shadow-[rgba(74,134,232,0.15)]">
+                    <i class="fas fa-ghost text-5xl text-so-blue mb-4"></i>
+                    <h3 class="text-xl font-cinzel mb-2 text-white">Deep Mysterious Lore</h3>
+                    <p class="text-gray-400 text-sm">Dive into a world steeped in ancient legends and dark mysteries.</p>
+                </div>
+
+                <div class="feature-box text-center p-6 border border-[#222] rounded-xl transition duration-300 hover:border-so-blue/50 hover:shadow-2xl hover:shadow-[rgba(74,134,232,0.15)]">
+                    <i class="fas fa-hat-wizard text-5xl text-so-blue mb-4"></i>
+                    <h3 class="text-xl font-cinzel mb-2 text-white">Arcane Abilities</h3>
+                    <p class="text-gray-400 text-sm">Acquire special powers and harness them to confront your foes.</p>
+                </div>
+
+                <div class="feature-box text-center p-6 border border-[#222] rounded-xl transition duration-300 hover:border-so-blue/50 hover:shadow-2xl hover:shadow-[rgba(74,134,232,0.15)]">
+                    <i class="fas fa-dungeon text-5xl text-so-blue mb-4"></i>
+                    <h3 class="text-xl font-cinzel mb-2 text-white">Vast Open World</h3>
+                    <p class="text-gray-400 text-sm">Explore dark forests, abandoned castles, and hidden cities.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="studio" class="py-20 bg-so-light-dark/50">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="clamp-section-h2 mb-4 font-cinzel text-white/90">Meet the Studio</h2>
+            <div class="flex flex-col items-center max-w-lg mx-auto p-6 bg-[#1b1b1b] rounded-xl border border-[#333] shadow-xl">
+                <div class="w-16 h-16 mb-4 flex items-center justify-center bg-so-blue rounded-full text-white text-2xl font-cinzel font-bold">SM</div>
+                <h3 class="text-2xl font-cinzel mb-2 text-white">SM Studio</h3>
+                <p class="text-so-gold text-lg font-roboto italic mb-4">"Crafting worlds where darkness meets destiny."</p>
+                <p class="text-gray-400 text-sm">A dedicated team committed to delivering deep, engaging RPG experiences for players worldwide.</p>
+            </div>
+        </div>
+    </section>
+    
+    <section id="gallery" class="py-20 bg-so-light-dark">
+        <div class="container mx-auto px-4">
+            <h2 class="clamp-section-h2 text-center mb-12 font-cinzel">Gallery</h2> 
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="border-4 border-[#333] rounded-lg overflow-hidden hover:border-so-blue hover:shadow-2xl hover:shadow-[rgba(74,134,232,0.5)] transition-all duration-300">
+                    <img src="https://i.ibb.co.com/HDGgp4tK/download-4.jpg" class="w-full h-56 object-cover block" alt="Game Screenshot 1">
+                </div>
+                <div class="border-4 border-[#333] rounded-lg overflow-hidden hover:border-so-blue hover:shadow-2xl hover:shadow-[rgba(74,134,232,0.5)] transition-all duration-300">
+                    <img src="https://i.ibb.co.com/twxnyzHk/b7859b22-3b19-4bfb-88fa-5c9d12bb8c70.jpg" class="w-full h-56 object-cover block" alt="Game Screenshot 2">
+                </div>
+                <div class="border-4 border-[#333] rounded-lg overflow-hidden hover:border-so-blue hover:shadow-2xl hover:shadow-[rgba(74,134,232,0.5)] transition-all duration-300">
+                    <img src="https://i.ibb.co.com/yFY0RPf8/66795762-af56-4792-976d-2e22f3544219.jpg" class="w-full h-56 object-cover block" alt="Game Screenshot 3">
+                </div>
+                <div class="border-4 border-[#333] rounded-lg overflow-hidden hover:border-so-blue hover:shadow-2xl hover:shadow-[rgba(74,134,232,0.5)] transition-all duration-300">
+                    <img src="https://i.ibb.co.com/jkFPbt8S/169ddccc-bbc3-41c7-997c-e1dde54c3e3d.jpg" class="w-full h-56 object-cover block" alt="Game Screenshot 4">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pre-register" class="py-20 relative">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="clamp-section-h2 mb-3 font-cinzel text-white">Secure Your Spot</h2>
+            <p class="text-gray-400 mb-10">Sign up now to get notified when Silent Veil launches!</p>
+
+            <div class="mx-auto w-full md:w-8/12 lg:w-6/12 bg-[#1b1b1b]/70 backdrop-blur-md p-8 rounded-xl border border-[#333] shadow-lg shadow-[rgba(74,134,232,0.3)]">
+                
+                <form id="pre-registration-form" class="flex flex-col space-y-4">
+                    <input type="text" id="name" placeholder="Your Name" required class="p-4 rounded-md border border-[#444] bg-[#2a2a2a]/80 text-white placeholder-gray-400 focus:ring-so-blue focus:border-so-blue focus:ring-1 transition">
+                    <input type="email" id="email" data-validation-target="email-feedback" placeholder="Your Email Address" required class="p-4 rounded-md border border-[#444] bg-[#2a2a2a]/80 text-white placeholder-gray-400 focus:ring-so-blue focus:border-so-blue focus:ring-1 transition">
+                    <p id="email-feedback" class="text-left text-red-400 text-sm h-[20px] mb-0"></p>
+                    <button type="submit" class="cta-button !w-full">Join the Veil - Be the First to Play</button> 
+                </form>
+                <p id="form-message" class="text-center mt-3 h-[25px]"></p>
+                <p class="text-gray-500 text-xs mt-4">We respect your privacy. No spam. You will only receive updates about the game.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center bg-[#0a0a0a] py-10">
+        <div class="social-links mb-8">
+            <a href="#" class="text-gray-400 text-2xl mx-2 hover:text-so-blue transition"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="text-gray-400 text-2xl mx-2 hover:text-so-blue transition"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="text-gray-400 text-2xl mx-2 hover:text-so-blue transition"><i class="fab fa-telegram"></i></a>
+            <a href="#" class="text-gray-400 text-2xl mx-2 hover:text-so-blue transition"><i class="fab fa-discord"></i></a>
+            <a href="#" class="text-gray-400 text-2xl mx-2 hover:text-so-blue transition"><i class="fab fa-youtube"></i></a>
+        </div>
+        <h4 class="text-gray-500 text-sm uppercase mb-4">Coming To These Platforms</h4>
+        <div class="flex justify-center mb-6">
+            <i class="fab fa-windows text-gray-400 text-3xl mx-2 platform-icon transition"></i>
+            <i class="fab fa-android text-gray-400 text-3xl mx-2 platform-icon transition"></i>
+            <i class="fab fa-apple text-gray-400 text-3xl mx-2 platform-icon transition"></i>
+        </div>
+        <p class="text-gray-500 text-sm mb-2 font-bold">Developed by SM Studio</p>
+        <p class="text-gray-600 text-sm">&copy; 2025 Silent Veil. All Rights Reserved.</p>
+    </footer>
+
+    <div id="successModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-so-dark/80">
+        <div class="bg-so-light-dark p-8 rounded-lg shadow-xl max-w-sm w-full text-center border-t-4 border-so-blue">
+            <i class="fas fa-check-circle text-so-gold text-6xl mb-4"></i>
+            <h3 class="text-2xl font-cinzel mb-3 text-white">Registration Successful!</h3>
+            <p id="registerCount" class="text-gray-400 mb-6">Thank you! Your unique **exclusive beta link** will be sent when testing begins.</p>
+            <button onclick="closeModal()" class="cta-button">Close</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDLAy94tcrBKrzdufeLRBEn71pUXFMqmyk",
+            authDomain: "a-z-premium-app-store.firebaseapp.com",
+            databaseURL: "https://a-z-premium-app-store-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "a-z-premium-app-store",
+            storageBucket: "a-z-premium-app-store.firebasestorage.app",
+            messagingSenderId: "1056127403780",
+            appId: "1:1056127403780:web:dd8167ed4ad12e5c117251",
+            measurementId: "G-22LE00THNP"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        const preRegistrationForm = document.getElementById('pre-registration-form');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const formMessage = document.getElementById('form-message');
+        const successModal = document.getElementById('successModal');
+        const registerCount = document.getElementById('registerCount');
+        const currentRegistrants = document.getElementById('current-registrants'); 
+        const emailFeedback = document.getElementById('email-feedback'); // New
+
+        function openModal() { successModal.classList.add('open'); }
+        function closeModal() { successModal.classList.remove('open'); }
+        
+        // Function to trigger count animation
+        function animateCounter() {
+            currentRegistrants.classList.add('count-pulse');
+            setTimeout(() => {
+                currentRegistrants.classList.remove('count-pulse');
+            }, 600);
+        }
+
+        // Fetch and display the current count on page load
+        async function fetchInitialCount() {
+            try {
+                const snapshot = await database.ref('pre-registrations').once('value');
+                const count = snapshot.numChildren() || 9; 
+                currentRegistrants.textContent = count.toLocaleString();
+            } catch (err) {
+                console.error("Error fetching initial count:", err);
+                currentRegistrants.textContent = '???'; 
+            }
+        }
+        
+        fetchInitialCount(); 
+        
+        // --- NEW IMPLEMENTATION: Parallax Effect ---
+        const hero = document.getElementById('hero');
+        window.addEventListener('scroll', () => {
+            const scrollPos = window.pageYOffset;
+            // Adjust the background position based on scroll (subtle movement)
+            hero.style.backgroundPositionY = `${scrollPos * 0.2}px`;
+        });
+        
+        // --- NEW IMPLEMENTATION: Feature Reveal (Staggered Fade-in) ---
+        const featureBoxes = document.querySelectorAll('#feature-container .feature-box');
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    // Stagger the animation
+                    featureBoxes.forEach((box, index) => {
+                        setTimeout(() => {
+                            box.classList.add('reveal');
+                        }, index * 200); // 200ms delay between each box
+                    });
+                    observer.unobserve(entry.target); // Stop observing once revealed
+                }
+            });
+        }, { threshold: 0.2 }); // Trigger when 20% of the section is visible
+
+        const featureSection = document.getElementById('features');
+        if(featureSection) {
+            observer.observe(featureSection);
+        }
+        
+        // --- NEW IMPLEMENTATION: Inline Email Validation ---
+        function isValidEmail(email) {
+            // Basic regex for email validation
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return regex.test(email);
+        }
+
+        emailInput.addEventListener('input', () => {
+            const email = emailInput.value.trim();
+            if (email.length > 0 && !isValidEmail(email)) {
+                emailFeedback.textContent = 'Please enter a valid email address.';
+            } else {
+                emailFeedback.textContent = '';
+            }
+        });
+
+
+        // --- ORIGINAL FORM SUBMISSION (Modified to include validation check) ---
+        preRegistrationForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim().toLowerCase();
+            
+            // Check for inline validation before submission
+            if (!isValidEmail(email)) {
+                emailFeedback.textContent = 'Please enter a valid email address.';
+                return;
+            } else {
+                emailFeedback.textContent = ''; // Clear any previous inline error
+            }
+
+
+            formMessage.textContent = 'Submitting registration...';
+            formMessage.className = 'text-yellow-400 text-center mt-3 h-[25px]';
+
+            try {
+                const snapshot = await database.ref('pre-registrations').once('value');
+                let alreadyExists = false;
+                let currentCount = snapshot.numChildren() || 0; 
+
+                snapshot.forEach(child => {
+                    if (child.val().email === email) alreadyExists = true;
+                });
+
+                if (alreadyExists) {
+                    formMessage.textContent = 'This email is already registered!';
+                    formMessage.className = 'text-red-500 text-center mt-3 h-[25px]';
+                    return;
+                }
+
+                await database.ref('pre-registrations').push({
+                    name,
+                    email,
+                    timestamp: Date.now()
+                });
+
+                const newCount = currentCount + 1;
+                currentRegistrants.textContent = newCount.toLocaleString();
+                
+                animateCounter();
+
+                formMessage.textContent = '';
+                preRegistrationForm.reset();
+                openModal();
+            } catch (err) {
+                console.error(err);
+                formMessage.textContent = 'An error occurred. Please try again.';
+                formMessage.className = 'text-red-500 text-center mt-3 h-[25px]';
+            }
+        });
+    </script>
+</body>
+</html>
